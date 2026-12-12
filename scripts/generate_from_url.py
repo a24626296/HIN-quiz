@@ -38,7 +38,15 @@ import urllib.error
 # ==========================================
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 MAX_PLAYLIST_VIDEOS = 30  # 單次 workflow 最多處理幾支影片,避免清單太長跑到超時
-MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-3-flash-preview").strip()
+# 依序嘗試這些模型,遇到 404(模型改名/下架)就自動換下一個。
+# 想指定模型可設環境變數 GEMINI_MODEL,它會排在最前面。
+MODEL_CANDIDATES = [m for m in [
+    os.environ.get("GEMINI_MODEL", "").strip(),
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash",
+] if m]
 MAX_RETRIES_ON_TRANSIENT = 3  # 429 限流 / 503 過載共用的重試次數上限
 
 ONLINE_STUDY_DIR = os.path.normpath("./online_study")
@@ -240,27 +248,39 @@ def generate_quiz_from_youtube_url(video_id):
     prompt = f"{QUIZ_SYSTEM_PROMPT}\n影片網址:{clean_url}。請直接分析這支 YouTube 影片後出題。"
     video_part = types.Part(file_data=types.FileData(file_uri=clean_url))
 
-    attempt = 0
-    while True:
-        try:
-            response = client.models.generate_content(
-                model=MODEL_NAME,
-                contents=[video_part, prompt],
-                config=types.GenerateContentConfig(response_mime_type="application/json"),
-            )
+    response = None
+    last_err = None
+    for model_name in MODEL_CANDIDATES:
+        attempt = 0
+        while True:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=[video_part, prompt],
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                )
+                print(f"🤖 使用模型:{model_name}")
+                break
+            except Exception as e:
+                last_err = e
+                err_str = str(e)
+                if "404" in err_str or "NOT_FOUND" in err_str:
+                    print(f"⚠️ 模型 {model_name} 不可用,改試下一個...")
+                    break
+                is_rate_limit = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str
+                is_overloaded = "503" in err_str or "UNAVAILABLE" in err_str
+                if (is_rate_limit or is_overloaded) and attempt < MAX_RETRIES_ON_TRANSIENT:
+                    wait_s = 20 * (attempt + 1)
+                    reason = "429 限流" if is_rate_limit else "503 模型過載"
+                    print(f"⚠️ 觸發 {reason},等待 {wait_s} 秒後重試(第 {attempt + 1} 次)...")
+                    time.sleep(wait_s)
+                    attempt += 1
+                    continue
+                raise
+        if response is not None:
             break
-        except Exception as e:
-            err_str = str(e)
-            is_rate_limit = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str
-            is_overloaded = "503" in err_str or "UNAVAILABLE" in err_str
-            if (is_rate_limit or is_overloaded) and attempt < MAX_RETRIES_ON_TRANSIENT:
-                wait_s = 20 * (attempt + 1)
-                reason = "429 限流" if is_rate_limit else "503 模型過載"
-                print(f"⚠️ 觸發 {reason},等待 {wait_s} 秒後重試(第 {attempt + 1} 次)...")
-                time.sleep(wait_s)
-                attempt += 1
-                continue
-            raise
+    if response is None:
+        raise RuntimeError(f"所有候選模型都不可用:{last_err}")
 
     if not response or not response.text:
         raise RuntimeError("無法取得 Gemini 回應。")
