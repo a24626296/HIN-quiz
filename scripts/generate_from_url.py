@@ -774,11 +774,15 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
   .del-btn:hover { background:#ff6b6b; color:#fff; }
   .empty { color:#94a3b8; }
   .hint { color:#94a3b8; font-size:13px; margin:-8px 0 16px; }
+  .fc-link { display:block; text-align:center; background:linear-gradient(135deg,#2196F3,#7c3aed); color:#fff; text-decoration:none;
+             font-weight:bold; font-size:17px; padding:14px; border-radius:12px; margin-bottom:18px; }
+  .fc-link small { display:block; font-weight:normal; font-size:12px; opacity:.85; margin-top:2px; }
 </style>
 </head>
 <body>
 <h1>🇮🇳 印地語複習清單(__COUNT__)</h1>
 <div class="hint">天城文 देवनागरी ＋ Hinglish 並列學習</div>
+<a class="fc-link" href="./flashcards.html">🃏 單字刷卡<small>把所有影片的單字集中起來,每天幾分鐘快速複習</small></a>
 __ITEMS__
 
 <script>
@@ -809,7 +813,7 @@ def build_index_html():
     manifest = load_manifest()
     files = [
         f for f in glob.glob(os.path.join(ONLINE_STUDY_DIR, "*.html"))
-        if os.path.basename(f) != "index.html"
+        if os.path.basename(f) not in ("index.html", "flashcards.html")
     ]
 
     entries = []

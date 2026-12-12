@@ -10,6 +10,7 @@
 - 🔊 **發音按鈕**:使用瀏覽器內建 hi-IN 語音(裝置需安裝印地語語音)
 - 🎬 **時間戳跳轉**、0.75x 慢速播放,手機上影片吸頂並可縮小
 - 支援單支影片與播放清單
+- 🃏 **單字刷卡**(`online_study/flashcards.html`):自動收集所有影片的詞彙卡,左右滑動複習,依記憶曲線(1→3→7→14→30 天)排程,每天只出一點新字
 
 ## 第一次設定
 
@@ -38,4 +39,4 @@ python scripts/generate_from_url.py --rebuild-index   # 只重建清單頁(不�
 ## 調整
 
 - 出題提示詞在 `scripts/generate_from_url.py` 的 `QUIZ_SYSTEM_PROMPT`
-- 換模型:設定環境變數 `GEMINI_MODEL`(預設 `gemini-3-flash-preview`)
+- 換模型:設定環境變數 `GEMINI_MODEL`(會依序嘗試 gemini-3.7-flash → 3.6 → 3.5 → 2.5)
