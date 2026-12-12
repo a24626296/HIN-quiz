@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>印地語複習清單</title>
+<style>
+  body { background:#0f172a; color:#e2e8f0; font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif; margin:0; padding:20px; }
+  h1 { font-size:20px; margin-bottom:16px; }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#1e293b;
+          border-radius:8px; padding:10px; margin-bottom:10px; }
+  .item-link { display:flex; gap:12px; align-items:center; text-decoration:none; color:#e2e8f0; flex:1; min-width:0; }
+  .item-link img { width:120px; border-radius:6px; flex-shrink:0; }
+  .meta { min-width:0; }
+  .meta .subject { font-size:15px; font-weight:bold; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .meta .date { font-size:13px; color:#94a3b8; margin-top:2px; }
+  .meta .vid { font-size:12px; color:#72ef95; margin-top:4px; }
+  .item-actions { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+  .yt-link { font-size:12px; color:#64B5F6; text-decoration:none; white-space:nowrap; }
+  .yt-link:hover { text-decoration:underline; }
+  .del-btn { background:#3f1d1d; color:#ff6b6b; border:1px solid #ff6b6b; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer; }
+  .del-btn:hover { background:#ff6b6b; color:#fff; }
+  .empty { color:#94a3b8; }
+  .hint { color:#94a3b8; font-size:13px; margin:-8px 0 16px; }
+</style>
+</head>
+<body>
+<h1>🇮🇳 印地語複習清單(0)</h1>
+<div class="hint">天城文 देवनागरी ＋ Hinglish 並列學習</div>
+<p class="empty">目前還沒有產生任何複習頁面。</p>
+
+<script>
+function deleteVideo(id) {
+  var pathParts = window.location.pathname.split('/').filter(Boolean);
+  var repoName = pathParts[0] || '';
+  var username = window.location.hostname.split('.')[0];
+  var actionsUrl = 'https://github.com/' + username + '/' + repoName + '/actions/workflows/delete_video.yml';
+
+  var doOpen = function() {
+    alert('已複製影片 ID:' + id + '\n\n即將開啟「刪除線上複習頁面」的 Action 頁面,\n貼上這個 ID 到 video_id 欄位,按 Run workflow 即可刪除。');
+    window.open(actionsUrl, '_blank');
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id).then(doOpen).catch(doOpen);
+  } else {
+    doOpen();
+  }
+}
+</script>
+</body>
+</html>
