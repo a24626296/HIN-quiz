@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生活情境趣味挑戰：大富翁規則與討價還價日常印地語 - 印地語複習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  body { background:#0f172a; color:#e2e8f0; font-family:"Microsoft JhengHei","PingFang TC",Arial,sans-serif; margin:0; overflow-x:hidden; }
+  .layout { display:flex; gap:20px; padding:20px; align-items:flex-start; flex-wrap:wrap; }
+
+  /* 影片播放器:16:9 響應式滿版,手機上吸頂,可縮成小視窗 */
+  .player-col { position:sticky; top:20px; flex:0 0 480px; max-width:480px; z-index:50; }
+  .player-wrap { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; overflow:hidden; }
+  .player-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
+  .player-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .subject { font-size:18px; font-weight:bold; margin:12px 0; color:#72ef95; }
+  .mini-toggle-btn { display:none; background:#2196F3; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer; white-space:nowrap; }
+  .speed-bar { display:flex; gap:6px; margin-top:8px; align-items:center; font-size:12px; color:#94a3b8; }
+  .speed-btn { background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:3px 10px; border-radius:6px; cursor:pointer; font-size:12px; }
+  .speed-btn.active { background:#2196F3; color:#fff; border-color:#2196F3; }
+
+  .list-col { flex:1; min-width:320px; }
+  .qcard { background:#1e293b; border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .cloze-card { border-left:4px solid #ff6b6b; }
+  .vocab-card { border-left:4px solid #72ef95; }
+  .qcard-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .qnum { color:#64B5F6; font-weight:bold; }
+  .ts-btn { background:#2196F3; color:#fff; border:none; padding:4px 10px; border-radius:4px; cursor:pointer; font-size:12px; }
+  .ts-btn:hover { background:#1769aa; }
+  .q-text { font-size:16px; line-height:1.6; margin-bottom:6px; }
+  .q-hindi-text { min-width:0; }
+  .q-hindi { display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; }
+  .q-options { color:#cbd5e1; font-size:15px; line-height:1.6; margin-bottom:6px; }
+  .q-zh { color:#94a3b8; font-size:13px; margin:6px 0; }
+  .explain { color:#cbd5e1; font-size:13px; margin-top:6px; line-height:1.6; }
+  .tag { display:inline-block; margin-top:8px; background:rgba(250,82,82,0.15); color:#ff6b6b; padding:2px 8px; border-radius:4px; font-size:12px; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:#64B5F6; font-size:13px; }
+  .answer { margin-top:8px; color:#72ef95; font-weight:bold; }
+  .blank { background:rgba(255,236,153,0.3); border-radius:3px; padding:1px 4px; cursor:pointer; }
+  .blank .blank-inner { visibility:hidden; }
+  .blank.revealed { background:rgba(255,236,153,0.7); }
+  .blank.revealed .blank-inner { visibility:visible; color:#d9480f; font-weight:bold; }
+  .blank:not(.revealed) .blank-inner::before { content:"﹍﹍﹍"; visibility:visible; color:#facc15; }
+  h2 { margin:16px 20px 0; }
+  h3 { margin:4px 0 12px; font-size:16px; }
+
+  /* ===== 印地語雙文字顯示 ===== */
+  .hi-dev { font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari","Mangal",sans-serif; font-size:18px; line-height:1.7; color:#f1f5f9; }
+  .hi-hing { font-size:15px; line-height:1.6; color:#a5b4fc; }
+  .hi-dev.big { font-size:26px; font-weight:600; }
+  .hi-hing.big { font-size:17px; }
+  body.mode-dev  .s-hing { display:none; }
+  body.mode-hing .s-dev  { display:none; }
+  body:not(.show-zh) .zh-hint { display:none; }
+  .zh-hint { color:#94a3b8; font-size:12px; }
+  .zh-main { color:#e2e8f0; }
+  .opt { display:flex; gap:8px; margin-bottom:8px; }
+  .opt-letter { color:#64B5F6; flex-shrink:0; }
+  .opt-body { min-width:0; }
+  .vocab-word { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .meaning { margin-top:6px; font-size:16px; }
+  .meaning-en { color:#94a3b8; font-size:13px; }
+  .example { margin-top:10px; padding-top:8px; border-top:1px dashed #334155; }
+  .example-label { font-size:12px; color:#94a3b8; margin-bottom:4px; }
+  .say-btn { background:#334155; color:#e2e8f0; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer; flex-shrink:0; font-size:14px; }
+  .say-btn:hover { background:#475569; }
+  .q-sentence { margin-bottom:2px; }
+
+  .controls { display:flex; align-items:center; gap:8px; margin:0 20px 10px; font-size:13px; color:#94a3b8; flex-wrap:wrap; }
+  .ctl-btn { background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:5px 12px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .ctl-btn.active { background:#2196F3; color:#fff; border-color:#2196F3; }
+
+  .tab-bar { display:flex; gap:8px; margin:0 20px 16px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .tab-btn { flex:0 0 auto; background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:7px 14px; border-radius:20px; cursor:pointer; font-size:13px; white-space:nowrap; }
+  .tab-btn.active { background:#72ef95; color:#0f172a; border-color:#72ef95; font-weight:bold; }
+  a.back { display:inline-block; margin:16px 20px 10px; color:#64B5F6; font-size:13px; text-decoration:none; }
+
+  @media (max-width: 820px) {
+    .layout { flex-direction:column; padding:12px; gap:12px; }
+    a.back, .controls, .tab-bar, h2 { margin-left:12px; margin-right:12px; }
+    .player-col { position:sticky; top:0; z-index:200; flex-basis:auto; width:100%; max-width:100%;
+      background:#0f172a; margin:0 -12px; padding:8px 12px 10px; box-shadow:0 6px 14px rgba(0,0,0,.55); }
+    .subject { font-size:15px; margin:8px 0 0; }
+    .mini-toggle-btn { display:inline-block; }
+    .player-col.mini .player-wrap { width:130px; margin-left:auto; }
+    .player-col.mini .subject, .player-col.mini .speed-bar { display:none; }
+    .list-col { min-width:0; width:100%; }
+  }
+</style>
+</head>
+<body class="mode-both show-zh">
+<a class="back" href="./index.html">← 回複習清單</a>
+<div class="controls">
+  顯示文字:
+  <button class="ctl-btn" data-mode="dev" onclick="setMode('dev')">देवनागरी 天城文</button>
+  <button class="ctl-btn" data-mode="hing" onclick="setMode('hing')">Hinglish</button>
+  <button class="ctl-btn active" data-mode="both" onclick="setMode('both')">並列</button>
+  <span style="margin-left:8px;">中文提示:</span>
+  <button class="ctl-btn active" id="zh-btn" onclick="toggleZh()">顯示</button>
+</div>
+<div class="tab-bar"><button class="tab-btn active" data-tab="vocab" onclick="switchTab('vocab')">📇 詞彙卡</button><button class="tab-btn " data-tab="a1" onclick="switchTab('a1')">🌱 A1-A2 入門</button><button class="tab-btn " data-tab="b1" onclick="switchTab('b1')">🌿 B1 中階</button><button class="tab-btn " data-tab="b2" onclick="switchTab('b2')">🌳 B2+ 進階</button></div>
+<div class="layout">
+  <div class="player-col" id="player-col">
+    <div class="player-head">
+      <div class="subject">生活情境趣味挑戰：大富翁規則與討價還價日常印地語</div>
+      <button class="mini-toggle-btn" id="mini-toggle-btn" onclick="toggleMini()">🔽 縮小影片</button>
+    </div>
+    <div class="player-wrap"><div id="player"></div></div>
+    <div class="speed-bar">速度:
+      <button class="speed-btn" data-rate="0.75" onclick="setRate(0.75)">0.75x</button>
+      <button class="speed-btn active" data-rate="1" onclick="setRate(1)">1x</button>
+    </div>
+  </div>
+  <div class="list-col">
+    <div class="quiz-set" data-tab="vocab" style="display:block">
+      <h3>📇 影片詞彙卡</h3>
+      
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 1</span><button class="ts-btn" type="button" onclick="seekTo(0)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">तैयारी</div><div class="s-hing hi-hing big">taiyaari</div></div>
+            <button class="say-btn" type="button" data-say="तैयारी" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">準備<span class="meaning-en"> · preparation</span></div>
+            <span class="tag">名詞(陰性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="सब तैयारी हो चुकी है।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">सब तैयारी हो चुकी है।</div><div class="s-hing hi-hing ">sab taiyaari ho chuki hai.</div>
+              <div class="q-zh">所有準備都已經完成了。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 2</span><button class="ts-btn" type="button" onclick="seekTo(19)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">ताला</div><div class="s-hing hi-hing big">taala</div></div>
+            <button class="say-btn" type="button" data-say="ताला" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">鎖<span class="meaning-en"> · lock</span></div>
+            <span class="tag">名詞(陽性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="ताला क्यों लगाया हुआ है?" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">ताला क्यों लगाया हुआ है?</div><div class="s-hing hi-hing ">taala kyun lagaya hua hai?</div>
+              <div class="q-zh">為什麼鎖上了鎖？</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 3</span><button class="ts-btn" type="button" onclick="seekTo(43)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">पानी</div><div class="s-hing hi-hing big">paani</div></div>
+            <button class="say-btn" type="button" data-say="पानी" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">水<span class="meaning-en"> · water</span></div>
+            <span class="tag">名詞(陽性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="पानी के पैसे दें?" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">पानी के पैसे दें?</div><div class="s-hing hi-hing ">paani ke paise dein?</div>
+              <div class="q-zh">喝水也要給錢嗎？</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 4</span><button class="ts-btn" type="button" onclick="seekTo(278)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">पैसे</div><div class="s-hing hi-hing big">paise</div></div>
+            <button class="say-btn" type="button" data-say="पैसे" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">錢<span class="meaning-en"> · money</span></div>
+            <span class="tag">名詞(陽性複數)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="तो पहले पैसे तो दो।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">तो पहले पैसे तो दो।</div><div class="s-hing hi-hing ">to pehle paise to do.</div>
+              <div class="q-zh">那先給錢啊。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 5</span><button class="ts-btn" type="button" onclick="seekTo(224)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">भूख</div><div class="s-hing hi-hing big">bhookh</div></div>
+            <button class="say-btn" type="button" data-say="भूख" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">飢餓<span class="meaning-en"> · hunger</span></div>
+            <span class="tag">名詞(陰性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="लेकिन यार भूख लगी है ना।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">लेकिन यार भूख लगी है ना।</div><div class="s-hing hi-hing ">lekin yaar bhookh lagi hai na.</div>
+              <div class="q-zh">但是朋友，肚子餓了啊。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 6</span><button class="ts-btn" type="button" onclick="seekTo(227)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">खाना</div><div class="s-hing hi-hing big">khaana</div></div>
+            <button class="say-btn" type="button" data-say="खाना" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">食物 / 吃<span class="meaning-en"> · food / to eat</span></div>
+            <span class="tag">名詞(陽性) / 動詞</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="खाना फ्री में मिलेगा?" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">खाना फ्री में मिलेगा?</div><div class="s-hing hi-hing ">khaana free mein milega?</div>
+              <div class="q-zh">食物會免費提供嗎？</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 7</span><button class="ts-btn" type="button" onclick="seekTo(80)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">कमरा</div><div class="s-hing hi-hing big">kamra</div></div>
+            <button class="say-btn" type="button" data-say="कमरा" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">房間<span class="meaning-en"> · room</span></div>
+            <span class="tag">名詞(陽性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="मेरा रूम भी लॉक है।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">मेरा रूम भी लॉक है।</div><div class="s-hing hi-hing ">mera room bhi lock hai.</div>
+              <div class="q-zh">我的房間也被鎖上了。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 8</span><button class="ts-btn" type="button" onclick="seekTo(859)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">चाबी</div><div class="s-hing hi-hing big">chaabi</div></div>
+            <button class="say-btn" type="button" data-say="चाबी" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">鑰匙<span class="meaning-en"> · key</span></div>
+            <span class="tag">名詞(陰性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="चाबी लाओ, चाबी लाओ!" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">चाबी लाओ, चाबी लाओ!</div><div class="s-hing hi-hing ">chaabi laao, chaabi laao!</div>
+              <div class="q-zh">拿鑰匙來，拿鑰匙來！</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 9</span><button class="ts-btn" type="button" onclick="seekTo(162)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">महंगाई</div><div class="s-hing hi-hing big">mehangai</div></div>
+            <button class="say-btn" type="button" data-say="महंगाई" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">物價上漲 / 通膨<span class="meaning-en"> · inflation / price hike</span></div>
+            <span class="tag">名詞(陰性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="ऐसे बढ़ती है महंगाई।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">ऐसे बढ़ती है महंगाई।</div><div class="s-hing hi-hing ">aise badhti hai mehangai.</div>
+              <div class="q-zh">物價就是這樣漲上來的。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard vocab-card">
+      <div class="qcard-head"><span class="qnum">詞彙 10</span><button class="ts-btn" type="button" onclick="seekTo(924)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="vocab-word">
+            <div class="vocab-scripts"><div class="s-dev hi-dev big" lang="hi">माफ़ी</div><div class="s-hing hi-hing big">maafi</div></div>
+            <button class="say-btn" type="button" data-say="माफ़ी" title="播放發音" aria-label="播放發音">🔊</button>
+          </div>
+          <details><summary>看意思與例句</summary>
+            <div class="meaning">原諒 / 道歉<span class="meaning-en"> · forgiveness / apology</span></div>
+            <span class="tag">名詞(陰性)</span>
+            
+            <div class="example">
+              <div class="example-label">例句 <button class="say-btn" type="button" data-say="दिल से माफ़ी मांगता हूँ।" title="播放發音" aria-label="播放發音">🔊</button></div>
+              <div class="s-dev hi-dev " lang="hi">दिल से माफ़ी मांगता हूँ।</div><div class="s-hing hi-hing ">dil se maafi maangta hoon.</div>
+              <div class="q-zh">我發自內心地道歉求原諒。</div>
+            </div>
+          </details>
+        </div>
+    </div>
+    </div><div class="quiz-set" data-tab="a1" style="display:none">
+      <h3>📝 選擇題</h3>
+      
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 1</span><button class="ts-btn" type="button" onclick="seekTo(43)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">在影片中，媽媽多次要求家人付錢。印地語中「錢」的常見詞彙是什麼？</div>
+          <div class="q-hindi"><div class="q-hindi-text"></div></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">पानी</div><div class="s-hing hi-hing ">paani</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">पैसे</div><div class="s-hing hi-hing ">paise</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">कमरा</div><div class="s-hing hi-hing ">kamra</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">ताला</div><div class="s-hing hi-hing ">taala</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(B)</div>
+            <div class="explain">「पैसे (paise)」在印地語中指「錢」，單數形式 पैसा (paisa) 原指小硬幣派薩；पानी (paani) 是水，कमरा (kamra) 是房間，ताला (taala) 是鎖。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 2</span><button class="ts-btn" type="button" onclick="seekTo(225)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">影片中家人抱怨肚子餓時說「भूख लगी है (bhookh lagi hai)」，其中「भूख (bhookh)」是什麼意思？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">भूख</div><div class="s-hing hi-hing ">bhookh</div></div><button class="say-btn" type="button" data-say="भूख" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">飢餓</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">口渴</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">睏倦</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">生氣</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">印地語中「भूख (bhookh)」是陰性名詞，意思是「飢餓」。表達肚子餓常用句型「भूख लगी है (bhookh lagi hai)」(飢餓附著/產生了)。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 3</span><button class="ts-btn" type="button" onclick="seekTo(859)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">當大家獲勝要媽媽交出鑰匙時喊著「चाबी लाओ (chaabi laao)」，「चाबी (chaabi)」是什麼意思？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">चाबी</div><div class="s-hing hi-hing ">chaabi</div></div><button class="say-btn" type="button" data-say="चाबी" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">門</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">鎖</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">鑰匙</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">錢包</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(C)</div>
+            <div class="explain">「चाबी (chaabi)」是陰性名詞，意思是「鑰匙」；鎖是 ताला (taala)，門是 दरवाज़ा (darwaaza)。</div>
+          </details>
+        </div>
+    </div>
+    
+      <h3>🧠 克漏字(點空格看答案)</h3>
+      
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 1</span><button class="ts-btn" type="button" onclick="seekTo(1)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">सब <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">तैयारी</span></span> हो चुकी है।</div>
+            <div class="s-hing hi-hing q-sentence">sab <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">taiyaari</span></span> ho chuki hai.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">所有準備都已經完成了。 <button class="say-btn" type="button" data-say="सब तैयारी हो चुकी है।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">तैयारी (taiyaari) 為陰性名詞，意為「準備」，搭配動詞 होना (hona) 與完成體 chuki hai。</div>
+          </details>
+          <div class="tag">基礎名詞 / 完成體</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 2</span><button class="ts-btn" type="button" onclick="seekTo(43)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">पानी के <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">पैसे</span></span> दें?</div>
+            <div class="s-hing hi-hing q-sentence">paani ke <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">paise</span></span> dein?</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">喝水也要給錢嗎？ <button class="say-btn" type="button" data-say="पानी के पैसे दें?" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">पैसे (paise) 是陽性複數名詞，意為「錢」；搭配後置詞 ke 後接祈使/虛擬語氣 dein。</div>
+          </details>
+          <div class="tag">生活詞彙 / 疑問句</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 3</span><button class="ts-btn" type="button" onclick="seekTo(58)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">यहाँ पर फ्री सिर्फ <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">ऑक्सीजन</span></span> मिलेगी।</div>
+            <div class="s-hing hi-hing q-sentence">yahan par free sirf <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">oxygen</span></span> milegi.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">這裡免費的只有氧氣。 <button class="say-btn" type="button" data-say="यहाँ पर फ्री सिर्फ ऑक्सीजन मिलेगी।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">सिर्फ (sirf) 表示「只有/僅僅」，這裡借用英語詞 oxygen (陰性)，動詞搭配未來式 milegi。</div>
+          </details>
+          <div class="tag">副詞 / 借詞</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 4</span><button class="ts-btn" type="button" onclick="seekTo(278)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">तो पहले पैसे तो <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">दो</span></span>।</div>
+            <div class="s-hing hi-hing q-sentence">to pehle paise to <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">do</span></span>。</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">那先給錢啊。 <button class="say-btn" type="button" data-say="तो पहले पैसे तो दो।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">दो (do) 是動詞 देना (dena, 給) 面對平輩 tum 層級的祈使形命令式。</div>
+          </details>
+          <div class="tag">動詞祈使形 / 祈使句</div>
+        </div>
+    </div>
+    </div><div class="quiz-set" data-tab="b1" style="display:none">
+      <h3>📝 選擇題</h3>
+      
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 1</span><button class="ts-btn" type="button" onclick="seekTo(26)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">影片中媽媽說「ताला क्यों लगाया हुआ है?」，這裡的「लगाया हुआ (lagaya hua)」表示什麼文法狀態？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">ताला क्यों लगाया हुआ है?</div><div class="s-hing hi-hing ">taala kyun lagaya hua hai?</div></div><button class="say-btn" type="button" data-say="ताला क्यों लगाया हुआ है?" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">過去完成的動作狀態（處於被鎖上的狀態）</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">正在進行的動作（正在上鎖）</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">將要發生的動作（即將上鎖）</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">祈使語氣（請把鎖鎖上）</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">過去分詞 + हुआ (hua) 用來表示某動作完成後所保持的「靜態結果/狀態」，「ताला लगाया हुआ है」即「鎖處於被鎖上的狀態」。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 2</span><button class="ts-btn" type="button" onclick="seekTo(266)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">爸爸說「हम हड़ताल करबो (hum hartaal karbo)」，這句中的「हड़ताल (hartaal)」在印地語中是什麼意思？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">हड़ताल</div><div class="s-hing hi-hing ">hartaal</div></div><button class="say-btn" type="button" data-say="हड़ताल" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">罷工 / 抗議罷市</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">慶祝活動</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">大採購</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">家庭會議</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">「हड़ताल (hartaal)」是南亞地區非常著名的詞彙，指「罷工、抗議停擺」。爸爸開玩笑模仿孟加拉/比哈爾方言口吻說我們要抗議不玩了。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 3</span><button class="ts-btn" type="button" onclick="seekTo(774)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">當女兒算錯時間輸掉挑戰時，媽媽宣布「गलत (galat)」，這個詞的反義詞（正確的）通常是：</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">गलत</div><div class="s-hing hi-hing ">galat</div></div><button class="say-btn" type="button" data-say="गलत" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">सही</div><div class="s-hing hi-hing ">sahi</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">बुरा</div><div class="s-hing hi-hing ">bura</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">सस्ता</div><div class="s-hing hi-hing ">sasta</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="s-dev hi-dev " lang="hi">कठिन</div><div class="s-hing hi-hing ">kathin</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">「गलत (galat)」表示「錯誤的」，其常見反義詞為「सही (sahi, 正確的/對的)」。बुरा (bura) 是壞的，सस्ता (sasta) 是便宜的，कठिन (kathin) 是困難的。</div>
+          </details>
+        </div>
+    </div>
+    
+      <h3>🧠 克漏字(點空格看答案)</h3>
+      
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 1</span><button class="ts-btn" type="button" onclick="seekTo(103)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">तीन में से <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">एक</span></span> तो चैलेंज जीत जाओगे।</div>
+            <div class="s-hing hi-hing q-sentence">teen mein se <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">ek</span></span> to challenge jeet jaoge.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">三把中只要中一把，你就贏得挑戰了。 <button class="say-btn" type="button" data-say="तीन में से एक तो चैलेंज जीत जाओगे।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">तीन में से एक (teen mein se ek) 表示「三者之中的一個」，जीत जाना (jeet jaana) 為表示完成/成功取得的複合動詞。</div>
+          </details>
+          <div class="tag">介詞片語 / 數字用法</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 2</span><button class="ts-btn" type="button" onclick="seekTo(166)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">रात-ओ-रात सौ के दो सौ <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">हो जाने</span></span> हैं।</div>
+            <div class="s-hing hi-hing q-sentence">raat-o-raat sau ke do sau <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">ho jaane</span></span> hain.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">一夜之間，一百塊就要變成兩百塊了。 <button class="say-btn" type="button" data-say="रात-ओ-रात सौ के दो सौ हो जाने हैं।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">रात-ओ-रात (raat-o-raat) 意為「一夜之間」，हो जाना (ho jaana) 為複合動詞「變成/發生」。</div>
+          </details>
+          <div class="tag">複合動詞 / 副詞片語</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 3</span><button class="ts-btn" type="button" onclick="seekTo(179)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">बाहर से कोई नहीं <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">आ सकता</span></span>।</div>
+            <div class="s-hing hi-hing q-sentence">baahar se koi nahi <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">aa sakta</span></span>.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">沒有人可以從外面進來。 <button class="say-btn" type="button" data-say="बाहर से कोई नहीं आ सकता।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">動詞詞幹 + सकना (sakna) 表能力或許可，「नहीं आ सकता (nahi aa sakta)」表示「不能進來」。</div>
+          </details>
+          <div class="tag">情態動詞 / 否定句</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 4</span><button class="ts-btn" type="button" onclick="seekTo(716)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">क्या बात के पाँच हज़ार? पागल है क्या, पाँच हज़ार <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">रुपये</span></span>?</div>
+            <div class="s-hing hi-hing q-sentence">kya baat ke paanch hazaar? paagal hai kya, paanch hazaar <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">rupaye</span></span>?</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">憑什麼要五千？妳瘋了嗎，五千盧比？ <button class="say-btn" type="button" data-say="क्या बात के पाँच हज़ार? पागल है क्या, पाँच हज़ार रुपये?" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">रुपये (rupaye) 是盧比 (रुपया rupaya) 的複數形式，搭配數詞 paanch hazaar (五千)。</div>
+          </details>
+          <div class="tag">數量名詞 / 口語反詰</div>
+        </div>
+    </div>
+    </div><div class="quiz-set" data-tab="b2" style="display:none">
+      <h3>📝 選擇題</h3>
+      
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 1</span><button class="ts-btn" type="button" onclick="seekTo(384)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">媽媽在賣出東西後笑著說商業規矩「बेचा हुआ माल वापस नहीं लूँगी」，這句話最準確的商業俗語含意是？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">बेचा हुआ माल वापस नहीं लूँगी।</div><div class="s-hing hi-hing ">becha hua maal waapas nahi loongi.</div></div><button class="say-btn" type="button" data-say="बेचा हुआ माल वापस नहीं लूँगी।" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">貨物既出，概不退換</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">商品售罄，明日請早</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">概不賒帳，一律現金</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">本店微薄利潤，謝絕議價</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">「बेचा हुआ माल (becha hua maal)」指已售出之貨物，वापस नहीं लेना (waapas nahi lena) 是不退回收回，整句即印度商家常見標語「貨物售出概不退貨」。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 2</span><button class="ts-btn" type="button" onclick="seekTo(861)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">挑戰成功後媽媽耍賴，兒子跟媽媽求情時說「मैं तुम्हारे बहकावे में आती ही क्यों हूँ」，其中「बहकावे में आना (behkaave mein aana)」是什麼意思？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">बहकावे में आना</div><div class="s-hing hi-hing ">behkaave mein aana</div></div><button class="say-btn" type="button" data-say="बहकावे में आना" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">聽信唆使 / 被拐騙走偏 / 被套路</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">突然靈機一動</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">忘記帶鑰匙出門</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">因飢餓而發昏</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">「बहकावे में आना (behkaave mein aana)」是常見慣用語，बहकाना 是指「誘騙、誤導、使分心」，此片語意為「聽信了別人的哄騙/落入別人的花言巧語套路中」。</div>
+          </details>
+        </div>
+    </div>
+    <div class="qcard ">
+      <div class="qcard-head"><span class="qnum">選擇題 3</span><button class="ts-btn" type="button" onclick="seekTo(924)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="q-text">弟弟搞笑認錯時說「दिल से माफ़ी मांगता हूँ」，關於動詞「माफ़ी मांगना (maafi maangna)」的用法，下列說明何者正確？</div>
+          <div class="q-hindi"><div class="q-hindi-text"><div class="s-dev hi-dev " lang="hi">दिल से माफ़ी मांगता हूँ।</div><div class="s-hing hi-hing ">dil se maafi maangta hoon.</div></div><button class="say-btn" type="button" data-say="दिल से माफ़ी मांगता हूँ।" title="播放發音" aria-label="播放發音">🔊</button></div>
+          <div class="q-options">
+              <div class="opt">
+                <span class="opt-letter">(A)</span>
+                <div class="opt-body"><div class="zh-main">意為「請求原諒/道歉」，向某人道歉對象後通常加 postposition「से (se)」</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(B)</span>
+                <div class="opt-body"><div class="zh-main">意為「原諒別人」，對象後加「को (ko)」</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(C)</span>
+                <div class="opt-body"><div class="zh-main">意為「受到懲罰」，主詞必須用 ergative ne 格</div></div>
+              </div>
+              <div class="opt">
+                <span class="opt-letter">(D)</span>
+                <div class="opt-body"><div class="zh-main">意為「尋求法律賠償」，是商業正式用語</div></div>
+              </div></div>
+          <details><summary>看答案與解析</summary>
+            <div class="answer">正解:(A)</div>
+            <div class="explain">「माफ़ी मांगना (maafi maangna)」意為「求饒、道歉、請求原諒」（字面：乞求原諒），向某人道歉會說「(X) से माफ़ी मांगना」；若主動原諒某人則是「माफ़ करना (maaf karna)」。</div>
+          </details>
+        </div>
+    </div>
+    
+      <h3>🧠 克漏字(點空格看答案)</h3>
+      
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 1</span><button class="ts-btn" type="button" onclick="seekTo(384)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">बेचा हुआ <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">माल</span></span> वापस नहीं लूँगी।</div>
+            <div class="s-hing hi-hing q-sentence">becha hua <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">maal</span></span> waapas nahi loongi.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">賣出去的貨物我是不會收回的。 <button class="say-btn" type="button" data-say="बेचा हुआ माल वापस नहीं लूँगी।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">माल (maal) 為商業名詞「貨物、商品」，बेचा हुआ माल 表示「已售商品」。</div>
+          </details>
+          <div class="tag">商業諺語 / 過去分詞</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 2</span><button class="ts-btn" type="button" onclick="seekTo(924)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">मैं दिल से <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">माफ़ी</span></span> मांगता हूँ।</div>
+            <div class="s-hing hi-hing q-sentence">main dil se <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">maafi</span></span> maangta hoon.</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">我發自內心地請求原諒。 <button class="say-btn" type="button" data-say="मैं दिल से माफ़ी मांगता हूँ।" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">माफ़ी मांगना (maafi maangna) 為「道歉、求原諒」之成語搭配，दिल से (dil se) 表示「由衷地、發自內心地」。</div>
+          </details>
+          <div class="tag">成語慣用語 / 情感表達</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 3</span><button class="ts-btn" type="button" onclick="seekTo(861)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">मैं तुम्हारे <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">बहकावे</span></span> में आती ही क्यों हूँ!</div>
+            <div class="s-hing hi-hing q-sentence">main tumhare <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">behkaave</span></span> mein aati hi kyun hoon!</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">我到底為什麼總是要被你們的花言巧語給糊弄過去啊！ <button class="say-btn" type="button" data-say="मैं तुम्हारे बहकावे में आती ही क्यों हूँ!" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">बहकावे में आना (behkaave mein aana) 是一常見習語，意指「被甜言蜜語哄騙/中計套路」。</div>
+          </details>
+          <div class="tag">成語慣用語 / 心理狀態</div>
+        </div>
+    </div>
+    <div class="qcard cloze-card">
+      <div class="qcard-head"><span class="qnum">克漏字 4</span><button class="ts-btn" type="button" onclick="seekTo(1094)">🎬 跳轉</button></div>
+      <div class="qcard-body">
+          <div class="cloze-body">
+            <div class="s-dev hi-dev q-sentence" lang="hi">जी लो अपनी <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">ज़िंदगी</span></span> मेरे बच्चों!</div>
+            <div class="s-hing hi-hing q-sentence">jee lo apni <span class="blank" onclick="revealBlanks(this)"><span class="blank-inner">zindagi</span></span> mere bachon!</div>
+          </div>
+          <details><summary>看中文對照與解析</summary>
+            <div class="q-zh">去過你們想過的生活吧，我的孩子們！（引用寶萊塢名台詞） <button class="say-btn" type="button" data-say="जी लो अपनी ज़िंदगी मेरे बच्चों!" title="播放發音" aria-label="播放發音">🔊</button></div>
+            <div class="explain">जी लो अपनी ज़िंदगी (jee lo apni zindagi) 典故出自寶萊塢經典名片《DDLJ 勇奪芳心》父親對女兒的放行台詞，在此情境中作幽默調侃。</div>
+          </details>
+          <div class="tag">文化引用 / 流行影視</div>
+        </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  var player;
+  var embedBlocked = false;
+  var VIDEO_ID = 'zBvzv5fu-_8';
+
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+      height: '360', width: '640', videoId: VIDEO_ID,
+      playerVars: { 'playsinline': 1, 'origin': window.location.origin },
+      events: { 'onError': onPlayerError }
+    });
+  }
+  function onPlayerError(event) {
+    // 101 / 150 = 禁止嵌入,100 = 影片不存在或私人,5 = HTML5 播放器錯誤
+    if ([101, 150, 100, 5].indexOf(event.data) !== -1) { embedBlocked = true; }
+  }
+  function seekTo(seconds) {
+    if (embedBlocked || !player || !player.seekTo) {
+      window.open('https://www.youtube.com/watch?v=' + VIDEO_ID + '&t=' + seconds + 's', '_blank');
+      return;
+    }
+    player.seekTo(seconds, true);
+    player.playVideo();
+    var col = document.getElementById('player-col');
+    if (col.classList.contains('mini')) { toggleMini(); }
+  }
+  function setRate(r) {
+    if (player && player.setPlaybackRate) { player.setPlaybackRate(r); }
+    document.querySelectorAll('.speed-btn').forEach(function(b) {
+      b.classList.toggle('active', parseFloat(b.dataset.rate) === r);
+    });
+  }
+  function toggleMini() {
+    var col = document.getElementById('player-col');
+    var btn = document.getElementById('mini-toggle-btn');
+    var isMini = col.classList.toggle('mini');
+    btn.textContent = isMini ? '🔼 展開影片' : '🔽 縮小影片';
+  }
+  function switchTab(tab) {
+    document.querySelectorAll('.quiz-set').forEach(function(el) {
+      el.style.display = (el.dataset.tab === tab) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+  }
+
+  /* ---- 顯示設定(天城文 / Hinglish / 並列、中文提示),記在瀏覽器裡 ---- */
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function setMode(mode) {
+    document.body.classList.remove('mode-dev', 'mode-hing', 'mode-both');
+    document.body.classList.add('mode-' + mode);
+    document.querySelectorAll('.ctl-btn[data-mode]').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    store('hin_mode', mode);
+  }
+  function toggleZh() {
+    var on = document.body.classList.toggle('show-zh');
+    var btn = document.getElementById('zh-btn');
+    btn.textContent = on ? '顯示' : '隱藏';
+    btn.classList.toggle('active', on);
+    store('hin_zh', on ? '1' : '0');
+  }
+  function revealBlanks(el) {
+    var scope = el.closest('.cloze-body') || el.parentNode;
+    scope.querySelectorAll('.blank').forEach(function(b) { b.classList.add('revealed'); });
+  }
+
+  /* ---- 發音:瀏覽器內建語音合成(hi-IN) ---- */
+  var warnedNoVoice = false;
+  function speak(text) {
+    if (!('speechSynthesis' in window)) { alert('這個瀏覽器不支援語音播放。'); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'hi-IN';
+    u.rate = 0.85;
+    var voices = window.speechSynthesis.getVoices();
+    var hi = voices.filter(function(v) { return (v.lang || '').toLowerCase().indexOf('hi') === 0; })[0];
+    if (hi) { u.voice = hi; }
+    else if (voices.length && !warnedNoVoice) {
+      warnedNoVoice = true;
+      alert('這台裝置似乎沒有安裝印地語(hi-IN)語音,發音可能不準或沒有聲音。\n可以到系統設定新增印地語語音。');
+    }
+    window.speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', function(e) {
+    var b = e.target.closest ? e.target.closest('.say-btn') : null;
+    if (b) { speak(b.dataset.say || ''); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var m = load('hin_mode');
+    if (m === 'dev' || m === 'hing' || m === 'both') { setMode(m); }
+    if (load('hin_zh') === '0') { toggleZh(); }
+    if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); }
+  });
+</script>
+</body>
+</html>
